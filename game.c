@@ -13,6 +13,9 @@
 #define DEAD_PAD 24
 #define DEAD_BG 0x00101010
 #define DEAD_BH (DEAD_PAD + 7 * DEAD_TITLE_SCALE + 24 + MENU_ITEMS * 10 * DEAD_MENU_SCALE + DEAD_PAD)
+#define EDGE 1
+#define COLOR_EDGE 0x00FF3333
+
 
 static const char *const DEAD_ITEMS[MENU_ITEMS] = {"PLAY AGAIN", "EXIT"};
 
@@ -51,8 +54,8 @@ static int on_fruit(const Game *g, UINT32 x, UINT32 y, UINT32 skip){
 
 static void place_fruit(Game *g, UINT32 i){
 	for( int tries = 0; tries < 64; tries++ ){
-		UINT32 x = rng_next(g) % g->cols;
-		UINT32 y = rng_next(g) % g->rows;
+		UINT32 x = EDGE + rng_next(g) % (g->cols -2 * EDGE);
+		UINT32 y = EDGE + rng_next(g) % (g->rows - 2 * EDGE);
 			if(!on_snake(g, x, y) && !on_fruit(g, x, y, i)){
 				g->fruit[i].x = x; g->fruit[i].y = y; return;
 			}
@@ -66,15 +69,16 @@ static void place_fruit(Game *g, UINT32 i){
 // IF the board is full leave the fruit where it is
 }
 
-UINT32 game_decay_ticks(const Game * g) {
-	UINT32 base = 30, step = 2, floor = 12;
-	return(g->level * step < base - floor)?base - g->level * step : floor;
+UINT32 game_decay_ms(const Game * g) {
+	UINT32 base = 8000, step = 250, floor = 3000;
+	return(g->level * step < base - floor)? base - g->level * step : floor;
 }
 
 //
 // Public RULES
 //
 void game_init(Game *g, BootInfo *bi) {
+	g->fruit_eaten = 0;
 	g->cols = bi->Width / CELL;
 	g->rows = (bi->Height - HUD_H)/ CELL;
 	g->org_x = (bi->Width - g->cols * CELL) / 2;
@@ -129,8 +133,14 @@ void game_step(Game * g) {
 	Cell h = segment(g, 0);
 
 	// move with wrap-around (cast to int first: dir can be -1)
-	UINT32 nx = (UINT32)((int)h.x + g->dir_x + (int)g->cols) % g->cols;
-	UINT32 ny = (UINT32)((int)h.y + g->dir_y + (int)g->rows) % g->rows;
+	int ix = (int)h.x + g->dir_x;
+	int iy = (int)h.y + g->dir_y;
+	if (ix < EDGE || iy < EDGE || ix >= (int)g->cols - EDGE || iy >= (int)g->rows - EDGE){
+		g->alive = 0;
+		return;
+	}
+	UINT32 nx = (UINT32)ix, ny = (UINT32) iy;
+
 
 	int eaten = -1;
 	for(UINT32 i = 0; i < FRUIT_COUNT; i++)
@@ -149,15 +159,20 @@ void game_step(Game * g) {
 	g->body[g->head].y = ny;
 
 	if(eating){
+
 		if(g->length < MAX_SNAKE - 1)g->length++;
-		g->score++;
-		g->level = g->score / FRUITS_PER_LVL;
+		UINT32 max = game_decay_ms(g);
+		UINT32 left = (max > g->hunger) ? max - g->hunger : 0;
+		g->score = 10 + 2 * (g->length - MIN_LEN) + left/500;
+		g->fruit_eaten++;
+		g->level = g->fruit_eaten / FRUITS_PER_LVL;
 		g->hunger = 0;
 		place_fruit(g, (UINT32) eaten);
 	} else {
 		g->erased[g->erased_n++] = tail;
 	}
-	if(++g->hunger >= game_decay_ticks(g)) {
+	g->hunger += game_tick_ms(g);
+	if(g->hunger >= game_decay_ms(g)) {
 		g->hunger = 0;
 		if(g->length > MIN_LEN) {
 			g->erased[g->erased_n++] = segment(g, g->length - 1); g->length--;
@@ -175,6 +190,15 @@ static void draw_cell(const Game *g, BootInfo *bi, UINT32 cx, UINT32 cy, UINT32 
 
 void game_draw_board(const Game *g, BootInfo *bi){
 	fill_screen(bi, COLOR_GAP);
+
+	for (UINT32 x = 0; x < g->cols; x++) {
+		draw_cell(g, bi, x, 0, COLOR_EDGE);
+		draw_cell(g, bi, x, g->rows-1, COLOR_EDGE);
+	}
+	for (UINT32 y = 0; y < g->rows; y++) {
+		draw_cell(g, bi, y, 0, COLOR_EDGE);
+		draw_cell(g, bi, y, g->cols-1, COLOR_EDGE);
+	}
 
 	for(UINT32 y = 0; y < g->rows; y++)
 		for(UINT32 x = 0; x < g->cols; x++)

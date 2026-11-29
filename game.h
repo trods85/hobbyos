@@ -10,7 +10,7 @@
 #define MAX_SNAKE	1024
 #define MIN_LEN		4
 #define FRUITS_PER_LVL 	5
-#define FRUIT_COUNT	5
+#define FRUIT_COUNT	10
 
 typedef struct {UINT32 x, y;} Cell; // grid coords
 
@@ -21,6 +21,7 @@ typedef struct {
 	Cell fruit[FRUIT_COUNT];
 	int dir_x, dir_y;
 	int next_x, next_y;
+	UINT32 fruit_eaten;
 
 	UINT32 cols, rows;
 	UINT32 org_x, org_y;
@@ -39,7 +40,7 @@ void game_init(Game *g, BootInfo *bi);
 void game_input(Game *g, Key k);
 void game_step(Game *g);
 UINT32 game_tick_ms(const Game *g);
-UINT32 game_decay_ticks(const Game *g);
+UINT32 game_decay_ms(const Game *g);
 
 void game_draw_board(const Game *g, BootInfo *bi); // Full redraw at start of the game.
 void game_draw_update(const Game *g, BootInfo *bi); // Update only changed things

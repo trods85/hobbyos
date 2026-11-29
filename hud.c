@@ -56,7 +56,7 @@ void hud_update(const Game *g, BootInfo *bi){
 		shown_level = g->level;
 	}
 
-	UINT32 max = game_decay_ticks(g);
+	UINT32 max = game_decay_ms(g);
 	UINT32 left = (max > g->hunger) ? max - g->hunger : 0;
 	UINT32 fill = left * BAR_W / max;
 

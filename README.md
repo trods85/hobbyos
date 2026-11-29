@@ -6,8 +6,6 @@ straight to the framebuffer and reads the keyboard hardware directly.
 
 Written in C as a learning project in low-level x86_64 and UEFI.
 
-<!-- Add a screenshot here: ![HobbyOS Snake](docs/screenshot.png) -->
-
 ## Features
 
 - Custom UEFI bootloader (no gnu-efi, no EDK2 libraries) with its own `efi.h`
@@ -15,18 +13,19 @@ Written in C as a learning project in low-level x86_64 and UEFI.
 - Linear framebuffer graphics with a built-in 5x7 bitmap font
 - PS/2 keyboard driver (polling, scancode set 1)
 - Timer calibrated from the CPU timestamp counter against the PIT
-- Snake with a subtle grid, five fruit on screen, levels, and a HUD (score, level, hunger bar)
+- Snake with a subtle grid, fruit on screen, levels, and a HUD (score, level, hunger bar)
 
 ## How the game plays
 
 - Move with the **arrow keys** or **WASD**. Press **Enter** to start and to restart after dying.
 - The snake keeps moving in its current direction until you turn it. 180 degree turns are ignored.
-- **The edges wrap around.** The only way to die is to run into yourself.
+- **The edges no longer wrap around, but are deadly** So is running into yourself.
 - Eating fruit grows the snake and adds to your score.
 - Every 5 fruit raises the **level**, which speeds the game up (200 ms per step at level 0,
   12 ms faster per level, with a floor of 60 ms).
 - **Hunger:** the snake slowly loses tail segments, down to a minimum length of 4. Eating resets
   the hunger bar, and higher levels drain it faster. This keeps the snake from ever filling the screen.
+- **Scoring:** Every fruit is worth more the longer you are, plus a bonus for eating while the hunger bar is still full. Staying long is worth points but makes the tail harder to dodge.
 
 ## How it boots
 
@@ -117,9 +116,19 @@ To read the machine code: `objdump -d -M intel kernel.elf`.
 - [x] Snake game with levels, hunger, and multiple fruit
 - [x] HUD
 - [x] Main menu (play / exit)
+<<<<<<< HEAD
+=======
+- [x] Title and game-over menus
+- [x] Deadly board edges
+- [ ] High scores with initials. (Need full keyboard layout letter map and disk driver)
+>>>>>>> f411323 (feat: deadly edges, hunger in ms, len-based scoring)
 - [ ] Bootable USB image (GPT + FAT32 EFI System Partition)
 - [ ] Handle a fixed-load-address failure on real hardware
 
 ## License
 
+<<<<<<< HEAD
 MIT. See [LICENSE](LICENSE).
+=======
+MIT. See LICENSE
+>>>>>>> f411323 (feat: deadly edges, hunger in ms, len-based scoring)
