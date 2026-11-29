@@ -116,19 +116,12 @@ To read the machine code: `objdump -d -M intel kernel.elf`.
 - [x] Snake game with levels, hunger, and multiple fruit
 - [x] HUD
 - [x] Main menu (play / exit)
-<<<<<<< HEAD
-=======
 - [x] Title and game-over menus
 - [x] Deadly board edges
 - [ ] High scores with initials. (Need full keyboard layout letter map and disk driver)
->>>>>>> f411323 (feat: deadly edges, hunger in ms, len-based scoring)
 - [ ] Bootable USB image (GPT + FAT32 EFI System Partition)
 - [ ] Handle a fixed-load-address failure on real hardware
 
 ## License
 
-<<<<<<< HEAD
 MIT. See [LICENSE](LICENSE).
-=======
-MIT. See LICENSE
->>>>>>> f411323 (feat: deadly edges, hunger in ms, len-based scoring)
