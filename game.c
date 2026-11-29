@@ -14,7 +14,7 @@
 #define DEAD_BG 0x00101010
 #define DEAD_BH (DEAD_PAD + 7 * DEAD_TITLE_SCALE + 24 + MENU_ITEMS * 10 * DEAD_MENU_SCALE + DEAD_PAD)
 #define EDGE 1
-#define COLOR_EDGE 0x00FF3333
+#define COLOR_EDGE 0x00DD9922
 
 
 static const char *const DEAD_ITEMS[MENU_ITEMS] = {"PLAY AGAIN", "EXIT"};
@@ -191,15 +191,6 @@ static void draw_cell(const Game *g, BootInfo *bi, UINT32 cx, UINT32 cy, UINT32 
 void game_draw_board(const Game *g, BootInfo *bi){
 	fill_screen(bi, COLOR_GAP);
 
-	for (UINT32 x = 0; x < g->cols; x++) {
-		draw_cell(g, bi, x, 0, COLOR_EDGE);
-		draw_cell(g, bi, x, g->rows-1, COLOR_EDGE);
-	}
-	for (UINT32 y = 0; y < g->rows; y++) {
-		draw_cell(g, bi, y, 0, COLOR_EDGE);
-		draw_cell(g, bi, y, g->cols-1, COLOR_EDGE);
-	}
-
 	for(UINT32 y = 0; y < g->rows; y++)
 		for(UINT32 x = 0; x < g->cols; x++)
 			draw_cell(g, bi, x, y, COLOR_EMPTY);
@@ -215,6 +206,14 @@ void game_draw_board(const Game *g, BootInfo *bi){
 	for(UINT32 i = 0; i < FRUIT_COUNT; i++)
 		if(g->fruit[i].x < g->cols)
 			draw_cell(g, bi, g->fruit[i].x, g->fruit[i].y, COLOR_FRUIT);
+	for (UINT32 x = 0; x < g->cols; x++) {
+		draw_cell(g, bi, x, 0, COLOR_EDGE);
+		draw_cell(g, bi, x, g->rows-1, COLOR_EDGE);
+	}
+	for (UINT32 y = 0; y < g->rows; y++) {
+		draw_cell(g, bi, 0, y, COLOR_EDGE);
+		draw_cell(g, bi, g->cols-1, y, COLOR_EDGE);
+	}
 }
 
 void game_draw_update(const Game *g, BootInfo *bi){
