@@ -8,7 +8,7 @@ Written in C as a learning project in low-level x86_64 and UEFI.
 
 ## Screenshots
 
-![Snake Main Menu](/picsToUse/1000013229.jpg) | ![Snake gameplay](/picsToUse/1000013178.jpg)
+![Snake Main Menu](/picsToUse/1000013229.jpg) | ![Snake gameplay](/picsToUse/1000013177.jpg)
 
 
 ## Features
