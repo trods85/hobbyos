@@ -29,7 +29,7 @@ $(ESP)/KERNEL.BIN: $(KERNEL_OBJ) linker.ld
 # 3. Boot into QEMU with OVMF
 run: all
 	cp -n $(OVMF_VARS) OVMF_VARS.fd
-	qemu-system-x86_64 -machine q35 -m 256 	-drive if=pflash,format=raw,readonly=on,file=$(OVMF_CODE) -drive if=pflash,format=raw,file=OVMF_VARS.fd -drive format=raw,file=fat:rw:$(ESP) -net none
+	qemu-system-x86_64 -machine q35 -m 256 	-drive if=pflash,format=raw,readonly=on,file=$(OVMF_CODE) -drive if=pflash,format=raw,file=OVMF_VARS.fd -drive format=raw,file=fat:rw:$(ESP) -drive file=data.img,format=raw,if=ide,index=1 -net none
 
 clean:
 	rm -rf $(ESP) *.o kernel.elf OVMF_VARS.fd

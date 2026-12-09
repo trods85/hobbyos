@@ -159,13 +159,13 @@ void game_step(Game * g) {
 	g->body[g->head].y = ny;
 
 	if(eating){
-
-		if(g->length < MAX_SNAKE - 1)g->length++;
 		UINT32 max = game_decay_ms(g);
 		UINT32 left = (max > g->hunger) ? max - g->hunger : 0;
 		g->score += 10 + 2 * (g->length - MIN_LEN) + left/500;
 		g->fruit_eaten++;
 		g->level = g->fruit_eaten / FRUITS_PER_LVL;
+		
+		if(g->length < MAX_SNAKE - 1)g->length++;
 		g->hunger = 0;
 		place_fruit(g, (UINT32) eaten);
 	} else {
@@ -174,7 +174,7 @@ void game_step(Game * g) {
 	g->hunger += game_tick_ms(g);
 	if(g->hunger >= game_decay_ms(g)) {
 		g->hunger = 0;
-		if(g->length > MIN_LEN) {
+		if(g->length > MIN_LEN + g->level) {
 			g->erased[g->erased_n++] = segment(g, g->length - 1); g->length--;
 		}
 	}

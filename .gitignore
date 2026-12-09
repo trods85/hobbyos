@@ -4,3 +4,4 @@ esp/
 OVMF_VARS.fd
 *.img
 qemu.log
+.aider*

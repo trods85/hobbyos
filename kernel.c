@@ -66,6 +66,7 @@ void kmain(BootInfo *bi){
 	kbd_init();
 	timer_init();
 
+
 	State state = STATE_TITLE;
 	UINT32 sel = MENU_PLAY;
 	show_splash(&g_boot, sel);
