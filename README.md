@@ -2,7 +2,7 @@
 
 ## Screenshots
 
-![Snake Main Menu][/picsToUse/1000013178.jpg] | ![Snake gameplay][/picsToUse/1000013177.jpg]
+![Snake Main Menu](/picsToUse/1000013178.jpg) | ![Snake gameplay](/picsToUse/1000013177.jpg)
 
 
 A snake game that runs on bare metal. There is no operating system underneath it:
