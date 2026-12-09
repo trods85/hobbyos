@@ -163,7 +163,7 @@ void game_step(Game * g) {
 		if(g->length < MAX_SNAKE - 1)g->length++;
 		UINT32 max = game_decay_ms(g);
 		UINT32 left = (max > g->hunger) ? max - g->hunger : 0;
-		g->score = 10 + 2 * (g->length - MIN_LEN) + left/500;
+		g->score += 10 + 2 * (g->length - MIN_LEN) + left/500;
 		g->fruit_eaten++;
 		g->level = g->fruit_eaten / FRUITS_PER_LVL;
 		g->hunger = 0;
