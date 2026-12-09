@@ -1,5 +1,9 @@
 # HobbyOS Snake
 
+## Screenshots
+
+![Snake Main Menu](/picsToUse/1000013229.jpg) | ![Snake gameplay](/picsToUse/1000013177.jpg)
+
 A snake game that runs on bare metal. There is no operating system underneath it:
 a small UEFI bootloader loads a freestanding x86_64 kernel, and the kernel draws
 straight to the framebuffer and reads the keyboard hardware directly.

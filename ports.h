@@ -18,7 +18,7 @@ static inline uint16_t inw(uint16_t port){
 	return v;
 }
 
-static inline void out(uint16_t port, uint16_t v){
+static inline void outw(uint16_t port, uint16_t v){
 	__asm__ volatile("outw %0, %1" :: "a"(v), "Nd"(port));
 }
 
