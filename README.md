@@ -66,8 +66,12 @@ UEFI firmware
 | `hud.c` / `hud.h` | Score, level and hunger bar |
 | `keyboard.c` / `keyboard.h` | PS/2 keyboard polling |
 | `timer.c` / `timer.h` | TSC timer, calibrated against the PIT |
+| `ata.c` / `ata.h` | ATA PIO disk driver (one sector at a time, size checked) |
+| `scores.c` / `scores.h` | High score table and its on-disk scave block |
 | `ports.h` | `inb` / `outb` helpers |
 | `Makefile` | Build and run |
+
+`game.c` and `scores.c` deliberatly avoid tuching hardware directly (`scores.c` only calls `ata_read` / `ata_write`) so both can later be compiled and tested on a PC.
 
 ## Building
 
@@ -78,6 +82,13 @@ Requirements (package names are for Arch Linux):
 - `edk2-ovmf`
 
 Check that `OVMF_CODE` and `OVMF_VARS` in the `Makefile` point at your OVMF files.
+
+High scores are stored on a second, dedicated disk image. Create it once (2048 sectors):
+
+```sh
+truncate -s 1M data.img
+
+```
 
 ```sh
 make          # builds esp/EFI/BOOT/BOOTX64.EFI and esp/KERNEL.BIN
@@ -125,7 +136,8 @@ To read the machine code: `objdump -d -M intel kernel.elf`.
 - [x] Main menu (play / exit)
 - [x] Title and game-over menus
 - [x] Deadly board edges
-- [ ] High scores with initials. (Need full keyboard layout letter map and disk driver)
+- [x] High scores with initials. (Need full keyboard layout letter map and disk driver)
+- [x] Exit emulator using RuntimeServices
 - [ ] Bootable USB image (GPT + FAT32 EFI System Partition)
 - [ ] Handle a fixed-load-address failure on real hardware
 
