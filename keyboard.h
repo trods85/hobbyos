@@ -20,4 +20,12 @@ void kbd_init(void);
 // // WASD is mapped to the arrow keys. Key releases are ignored.
 Key kbd_poll(void);
 
-#endif
+// Text mode ( for entering initials) Non blocking. returns:
+// A to Z a letter key, WASD are letters in this  space. Not arrows.
+// KC_UP/DOWN/RIGHT/LEFT, KC_ENTER, KC_BACKSPACE, KC_ESC
+// Do not call both functions. kbd_poll() limits to arrows at this time
+enum {KC_NONE = 0, KC_BACKSPACE = 8, KC_ENTER = 10, KC_ESC = 27, KC_UP = 256, KC_DOWN, KC_LEFT, KC_RIGHT};
+
+int kbd_poll_char(void);
+
+#endif // KEYBOARD_H

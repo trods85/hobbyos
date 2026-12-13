@@ -17,5 +17,6 @@ void splash_select(BootInfo *info, UINT32 selected);
 void fill_rect(BootInfo *info, UINT32 x, UINT32 y, UINT32 w, UINT32 h, UINT32 color);
 void draw_text(BootInfo *info, const char *t, UINT32 x, UINT32 y, UINT32 scale, UINT32 color);
 void draw_number(BootInfo *info, UINT32 v, UINT32 x, UINT32 y, UINT32 scale, UINT32 color);
+void draw_scoreboard(BootInfo *info, UINT32 y, UINT32 scale, UINT32 head, UINT32 text, UINT32 bg);
 
 #endif

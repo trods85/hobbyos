@@ -1,6 +1,8 @@
 #ifndef ATA_H
 #define ATA_H
 
+#define ATA_SECTOR_SIZE 512
+
 #include <stdint.h>
 
 int ata_init(uint32_t expected_sectors);

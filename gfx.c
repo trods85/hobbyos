@@ -1,6 +1,6 @@
 #include "gfx.h"
 #include "font.h"
-
+#include "scores.h"
 
 //static const char FONT_CHARS[] = "SNAKEHOBYRDCLVUGPXIT0123456789";
 
@@ -97,4 +97,20 @@ void fill_rect(BootInfo *info, UINT32 x, UINT32 y, UINT32 w, UINT32 h, UINT32 co
 	for (UINT32 j = 0; j < h; j++)
 		for (UINT32 i = 0; i < w; i++)
 			draw_pixel(info, x+i, y+j, color);
+}
+
+void draw_scoreboard(BootInfo *bi, UINT32 y, UINT32 scale, UINT32 head, UINT32 text, UINT32 bg){
+	const UINT32 cw = 6 * scale, row = 10 * scale;
+	const UINT32 block_w = 16 * cw;
+	UINT32 x0 = (block_w < bi->Width) ? (bi->Width - block_w)/ 2:0;
+
+	fill_rect(bi, x0, y, block_w, 4 * row, bg);
+	for (UINT32 i = 0; i < HS_COUNT; i++){
+		const HighScore *h = scores_get(i);
+		UINT32 ry = y + (i + 1) * row;
+		draw_char(bi, (char)('1' + i), x0, ry, scale, head);
+		for (UINT32 j = 0; j < 3; j++)
+			draw_char(bi, h->initials[j], x0 + (2 + j) * cw, ry, scale, text);
+		draw_number(bi, h->score, x0 + 6 * cw, ry, scale, text);
+	}
 }
