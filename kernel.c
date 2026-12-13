@@ -6,6 +6,8 @@
 #include "timer.h"
 #include "hud.h"
 #include "ports.h"
+#include "ata.h"
+#include "scores.h"
 
 extern char __bss_start[], __bss_end[], __stack_top[];
 
@@ -13,7 +15,16 @@ static BootInfo g_boot;
 static Game g;
 static uint64_t next_tick;
 
-typedef enum { STATE_TITLE, STATE_PLAYING, STATE_DEAD } State;
+typedef enum { STATE_TITLE, STATE_PLAYING,STATE_INITIALS, STATE_DEAD } State;
+
+static char 	init_letters[3];
+static		UINT32 init_slot;
+static uint64_t entry_ready_at;
+
+static char cycle_letter(char c, int d){
+	return(char)('A' + ((c-'A') + d + 26) % 26);
+}
+
 
 void kmain(BootInfo *bi);
 
@@ -35,6 +46,15 @@ void _start(void) {
 }
 
 static void exit_machine(void){
+	// Ask the firmware to power off
+	if(g_boot.RuntimeServices && g_boot.RuntimeServices->ResetSystem)
+		g_boot.RuntimeServices->ResetSystem(EfiResetShutdown, 0, 0, 0);
+
+	// Fallback ACPI power off ports
+	outw(0x604, 0x2000);
+	outw(0xB004, 0x2000);
+
+	// Last resort reset the CPU through keyboard controller
 	outb(0x64, 0xFE);
 	for(;;) __asm__ volatile("cli; hlt");
 }
@@ -65,13 +85,17 @@ void kmain(BootInfo *bi){
 
 	kbd_init();
 	timer_init();
-
+	ata_init(2048);
+	scores_init();
 
 	State state = STATE_TITLE;
 	UINT32 sel = MENU_PLAY;
 	show_splash(&g_boot, sel);
 	for(;;){
-		Key k = kbd_poll();
+		Key k = KEY_NONE;
+		int ch = KC_NONE;
+		if (state == STATE_INITIALS) ch = kbd_poll_char();
+		else k = kbd_poll();
 		switch(state){
 			case STATE_TITLE: {
 				UINT32 prev = sel;
@@ -97,11 +121,45 @@ void kmain(BootInfo *bi){
 						next_tick = now + game_tick_ms(&g);
 					} else {
 						sel = MENU_PLAY;
-						game_draw_dead(&g, &g_boot, sel);
-						state = STATE_DEAD;
+						if(scores_rank_for(g.score) >= 0) {
+							init_letters[0] = init_letters[1] = init_letters[2] = 'A';
+							init_slot = 0;
+							entry_ready_at = timer_ms() + 500;
+							game_draw_entry(&g, &g_boot, init_letters, init_slot);
+							state = STATE_INITIALS;
+						} else {
+							game_draw_dead(&g, &g_boot, sel);
+							state = STATE_DEAD;
+						}
 					}
 				}
 				break;
+			}
+				
+			case STATE_INITIALS: {
+				if (timer_ms() < entry_ready_at) break;
+				int changed = 1;
+				if (ch >= 'A' && ch <= 'Z'){
+					init_letters[init_slot] = (char)ch;
+					if (init_slot < 2) init_slot++;
+				} else if (ch == KC_UP) init_letters[init_slot] = cycle_letter(init_letters[init_slot], 1);
+				else if (ch == KC_DOWN) init_letters[init_slot] = cycle_letter(init_letters[init_slot], - 1);
+				else if (ch == KC_LEFT) {if(init_slot > 0) init_slot--;}
+				else if (ch == KC_RIGHT) {if(init_slot < 2) init_slot++;}
+				else if (ch == KC_BACKSPACE){
+					if(init_slot > 0) init_slot--;
+					init_letters[init_slot] = 'A';
+				} else if (ch == KC_ENTER) {
+					scores_add(g.score, init_letters);
+					sel = MENU_PLAY;
+					game_draw_dead(&g, &g_boot, sel);
+					state = STATE_DEAD;
+					break;
+				} else changed = 0;
+
+				if (changed) game_draw_entry(&g, &g_boot, init_letters, init_slot);
+				break;
+
 			}
 			case STATE_DEAD: {
 				UINT32 prev = sel;

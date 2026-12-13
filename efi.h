@@ -232,8 +232,20 @@ typedef struct {
 	VOID *COnfigurationTable;
 }EFI_SYSTEM_TABLE;
 
-// Custom Bootinfo Struct passed to hobby OS kernel
+typedef enum{
+	EfiResetCold, EfiResetWarm, EfiResetShutdown, EfiResetPlatformSpecific
+} EFI_RESET_TYPE;
 
+typedef struct {
+	EFI_TABLE_HEADER Hdr;
+	VOID *GetTime, *SetTime, *GetWakeupTime, *SetWakeupTime;
+	VOID *SetVirtualAddressMap, *ConverPointer;
+	VOID *GetVariable, *GetNextVariableName, *SetVariable;
+	VOID *GetNextHighMonotonicCount;
+	void (EFIAPI *ResetSystem)(EFI_RESET_TYPE Type, EFI_STATUS Status, UINTN DataSize, VOID *Data);
+} EFI_RUNTIME_SERVICES;
+
+// Custom Bootinfo Struct passed to hobby OS kernel
 typedef struct{
 	UINT64 FrameBufferBase;
 	UINT32 Width;
@@ -243,6 +255,7 @@ typedef struct{
 	UINTN MemoryMapSize;
 	UINTN DescriptorSize;
 	UINT32 PixelFormat;
+	EFI_RUNTIME_SERVICES *RuntimeServices;
 } BootInfo;
 
 #endif //EFI_H

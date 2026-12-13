@@ -20,9 +20,13 @@ static const char *const ITEMS[MENU_ITEMS] = {"PLAY", "EXIT"};
 // Vertical layout computed in one place so the full draw and the selection-only redraw always agree
 //
 static UINT32 title_y(const BootInfo *info){return info->Height/3;}
+
 static UINT32 sub_y(const BootInfo *info){return title_y(info) + 7 * TITLE_SCALE + 24;}
 static UINT32 snake_y(const BootInfo *info){return sub_y(info) + 7 * SUB_SCALE + 32;}
 static UINT32 menu_y(const BootInfo *info){return snake_y(info) + SEG_SIZE + 40;}
+static UINT32 board_scale(const BootInfo *info) {return info->Height >= 700 ? 3:2;}
+static UINT32 board_y(const BootInfo *info) {return menu_y(info) + MENU_ITEMS * 10 * MENU_SCALE + 40;}
+
 
 void splash_select(BootInfo *info, UINT32 selected){
 	draw_menu(info, ITEMS, MENU_ITEMS, selected, menu_y(info), MENU_SCALE, COLOR_ITEM_ON, COLOR_ITEM_OFF, COLOR_BG);
@@ -43,4 +47,5 @@ void show_splash(BootInfo *info, UINT32 selected){
 		draw_box(info, snake_x + i * SEG_STEP, snake_y(info), SEG_SIZE, color);
 	}
 	splash_select(info, selected);
+	draw_scoreboard(info, board_y(info), board_scale(info), 0x00FFCC33, 0x00AAAAAA, COLOR_BG);
 }

@@ -99,6 +99,7 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE ImageHandle, EFI_SYSTEM_TABLE *SystemTable
 	bootInfo.Height			= gop->Mode->Info->VerticalResolution;
 	bootInfo.Pitch			= gop->Mode->Info->PixelsPerScanLine;
 	bootInfo.PixelFormat		= pf;
+	bootInfo.RuntimeServices = (EFI_RUNTIME_SERVICES *)SystemTable->RuntimeServices;
 	SystemTable->ConOut->OutputString(SystemTable->ConOut, (CHAR16*)u"[OK] GOP Framebuffer locked.\r\n");
 
 

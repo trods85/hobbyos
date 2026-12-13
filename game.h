@@ -46,5 +46,6 @@ void game_draw_board(const Game *g, BootInfo *bi); // Full redraw at start of th
 void game_draw_update(const Game *g, BootInfo *bi); // Update only changed things
 void game_draw_dead(const Game *g, BootInfo *bi, UINT32 selected);
 void game_draw_dead_menu(BootInfo *bi, UINT32 selected);
+void game_draw_entry(const Game *g, BootInfo *bi, const char init[3], UINT32 slot);
 
 #endif // GAME_H

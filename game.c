@@ -2,6 +2,7 @@
 #include "gfx.h"
 #include "timer.h"
 
+
 #define COLOR_GAP 0x00141414 //Grid color
 #define COLOR_EMPTY 0x001C1C1C
 #define COLOR_BODY 0x0000AA00
@@ -12,7 +13,9 @@
 #define DEAD_MENU_SCALE 4
 #define DEAD_PAD 24
 #define DEAD_BG 0x00101010
-#define DEAD_BH (DEAD_PAD + 7 * DEAD_TITLE_SCALE + 24 + MENU_ITEMS * 10 * DEAD_MENU_SCALE + DEAD_PAD)
+#define DEAD_SB_SCALE 2
+#define DEAD_BH (DEAD_PAD + 7 * DEAD_TITLE_SCALE + 24 + MENU_ITEMS * 10 * DEAD_MENU_SCALE +  24 + 4 * 10 * DEAD_SB_SCALE + DEAD_PAD)
+
 #define EDGE 1
 #define COLOR_EDGE 0x00DD9922
 
@@ -32,6 +35,7 @@ static UINT32 rng_next(Game *g) {
 	return(UINT32)(x >> 16);
 }
 
+// Create parts
 //i = 0 is the head, i = lenght-1 is the tail
 static Cell segment(const Game *g, UINT32 i) {
 	return g->body[(g->head + MAX_SNAKE - i) % MAX_SNAKE];
@@ -256,4 +260,40 @@ void game_draw_dead(const Game *g, BootInfo *bi, UINT32 selected){
 	fill_rect(bi, bx, top, bw, DEAD_BH, DEAD_BG);
 	draw_text_centered(bi, "SNERK DED", top + DEAD_PAD, DEAD_TITLE_SCALE, 0x00FF4040);
 	game_draw_dead_menu(bi, selected);
+
+	UINT32 sb_y = dead_top(bi) + DEAD_PAD + 7 * DEAD_TITLE_SCALE + 24 + MENU_ITEMS * 10 * DEAD_MENU_SCALE + 24;
+	draw_scoreboard(bi, sb_y, DEAD_SB_SCALE, 0x00FFCC33, 0x0AAAAAA0, DEAD_BG);
+}
+
+void game_draw_entry(const Game *g, BootInfo *bi, const char init[3], UINT32 slot){
+	const UINT32 gold = 0x00FFCC33;
+
+	UINT32 bw = 9 * 6 * DEAD_TITLE_SCALE - DEAD_TITLE_SCALE + 2 * DEAD_PAD;
+	UINT32 top = dead_top(bi);
+	UINT32 bx = (bi->Width > bw) ? (bi->Width - bw)/2:0;
+	fill_rect(bi, bx, top, bw, DEAD_BH, DEAD_BG);
+
+	UINT32 y = top + DEAD_PAD;
+	draw_text_centered(bi, "NEW HIGH SCORE", y, 4, gold);
+
+	// the score centered (count digits to find the width)
+	
+	UINT32 digits = 1, t = g->score;
+	while (t >= 10) {t/=10; digits++;}
+	UINT32 sw = digits * 6 * 4 - 4;
+	y += 28 + 16;
+	draw_number(bi, g->score, (bi->Width - sw)/2, y, 4, 0x00CCCCCC);	
+
+	// Three big letters
+	const UINT32 scale = 8, step = 80;
+	UINT32 x0 = (bi->Width - (2 * step + 5 * scale))/2;
+	y = 28 + 24;
+	for(UINT32 i = 0; i < 3; i++){
+		UINT32 Ix = x0 + i * step;
+		fill_rect(bi, Ix - 8, y - 8, 5* scale + 16, 7 * scale + 16, DEAD_BG); // wipe the slot
+		draw_char(bi, init[i], x0 + i * step, y, scale, COLOR_HEAD);
+		fill_rect(bi, x0 + i * step, y + 7 * scale + 8, 5 * scale, 6, i == slot ? COLOR_HEAD : 0x00444444);
+	}
+	y += 7 * scale + 8 + 6 + 24;
+	draw_text_centered(bi, "ENTER TO SAVE", y, 2, 0x00888888);
 }
